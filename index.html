@@ -264,10 +264,10 @@
                 this.y = canvas.height - 100;
                 this.vx = 0;
                 this.vy = 0;
-                this.speed = 5;
-                this.jumpForce = -12;
-                this.gravity = 0.4;
-                this.maxFallSpeed = 12;
+                this.speed = 4;
+                this.jumpForce = -10;
+                this.gravity = 0.5;
+                this.maxFallSpeed = 10;
                 this.isOnGround = false;
                 this.facingRight = true;
             }
@@ -581,7 +581,7 @@
             ));
 
             // 生成更多平台
-            for (let i = 0; i < 6; i++) {
+            for (let i = 0; i < 4; i++) {
                 generatePlatform();
             }
 
@@ -594,9 +594,9 @@
             const minWidth = 40;
             const width = Math.max(minWidth, baseWidth - difficulty * 3);
             
-            const baseGap = 90;
-            const maxGap = 180;
-            const gap = Math.min(maxGap, baseGap + difficulty * 6);
+            const baseGap = 110;
+            const maxGap = 200;
+            const gap = Math.min(maxGap, baseGap + difficulty * 5);
             
             lastPlatformY -= gap;
             
@@ -606,9 +606,9 @@
             let type = PlatformType.NORMAL;
             const rand = Math.random();
             
-            const movingChance = 0.1 + difficulty * 0.02;
-            const fragileChance = 0.1 + difficulty * 0.015;
-            const bouncyChance = 0.08;
+            const movingChance = 0.05 + difficulty * 0.015;
+            const fragileChance = 0.05 + difficulty * 0.01;
+            const bouncyChance = 0.06;
             
             if (rand < bouncyChance) {
                 type = PlatformType.BOUNCY;
@@ -633,8 +633,9 @@
                 
                 const platformScreenY = platform.y - cameraY;
                 
-                // 只检测在可见区域内的平台
-                if (platformScreenY < -50 || platformScreenY > canvas.height + 50) continue;
+                // 只检测在可见区域内的平台（严格限制，屏幕外的平台不参与碰撞）
+                // 平台必须在屏幕可见范围内才能触发跳跃
+                if (platformScreenY < -20 || platformScreenY > canvas.height + 20) continue;
                 
                 // 简单的AABB碰撞检测
                 if (playerBounds.x < platform.x + platform.width &&
@@ -658,7 +659,7 @@
                         player.jump();
                         playJumpSound();
                     } else if (platform.type === PlatformType.BOUNCY) {
-                        player.jump(-18);
+                        player.jump(-15);
                         playBounceSound();
                         createParticles(
                             player.x + player.width / 2,
@@ -702,7 +703,7 @@
                     updateScoreDisplay();
                     
                     // 增加难度（更平滑的难度曲线）
-                    difficulty = 1 + Math.floor(score / 80);
+                    difficulty = 1 + Math.floor(score / 100);
                 }
             }
         }
@@ -715,11 +716,11 @@
 
         // 清理超出屏幕的平台
         function cleanupPlatforms() {
-            // 移除超出屏幕下方的平台
-            platforms = platforms.filter(p => p.y - cameraY < canvas.height + 100);
+            // 移除超出屏幕下方的平台（立即清除，不保留缓冲）
+            platforms = platforms.filter(p => p.y - cameraY < canvas.height + 50);
             
             // 生成新平台
-            while (lastPlatformY > cameraY - 200) {
+            while (lastPlatformY > cameraY - 150) {
                 generatePlatform();
             }
         }
