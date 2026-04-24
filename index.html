@@ -265,9 +265,9 @@
                 this.vx = 0;
                 this.vy = 0;
                 this.speed = 5;
-                this.jumpForce = -15;
-                this.gravity = 0.5;
-                this.maxFallSpeed = 15;
+                this.jumpForce = -12;
+                this.gravity = 0.4;
+                this.maxFallSpeed = 12;
                 this.isOnGround = false;
                 this.facingRight = true;
             }
@@ -581,7 +581,7 @@
             ));
 
             // 生成更多平台
-            for (let i = 0; i < 10; i++) {
+            for (let i = 0; i < 6; i++) {
                 generatePlatform();
             }
 
@@ -594,9 +594,9 @@
             const minWidth = 40;
             const width = Math.max(minWidth, baseWidth - difficulty * 3);
             
-            const baseGap = 70;
-            const maxGap = 150;
-            const gap = Math.min(maxGap, baseGap + difficulty * 5);
+            const baseGap = 90;
+            const maxGap = 180;
+            const gap = Math.min(maxGap, baseGap + difficulty * 6);
             
             lastPlatformY -= gap;
             
@@ -632,7 +632,9 @@
                 if (!platform.active) continue;
                 
                 const platformScreenY = platform.y - cameraY;
-                const playerScreenY = player.y - cameraY;
+                
+                // 只检测在可见区域内的平台
+                if (platformScreenY < -50 || platformScreenY > canvas.height + 50) continue;
                 
                 // 简单的AABB碰撞检测
                 if (playerBounds.x < platform.x + platform.width &&
@@ -656,7 +658,7 @@
                         player.jump();
                         playJumpSound();
                     } else if (platform.type === PlatformType.BOUNCY) {
-                        player.jump(-22);
+                        player.jump(-18);
                         playBounceSound();
                         createParticles(
                             player.x + player.width / 2,
@@ -699,8 +701,8 @@
                     score = newScore;
                     updateScoreDisplay();
                     
-                    // 增加难度
-                    difficulty = 1 + Math.floor(score / 50);
+                    // 增加难度（更平滑的难度曲线）
+                    difficulty = 1 + Math.floor(score / 80);
                 }
             }
         }
